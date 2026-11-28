@@ -1,0 +1,9 @@
+{
+  "name": "What's For Dinner",
+  "short_name": "Dinner",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff4de",
+  "theme_color": "#fff4de",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
