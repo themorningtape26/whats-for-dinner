@@ -14,6 +14,7 @@ export async function postJSON<T>(path: string, body: unknown): Promise<T> {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401) throw new Error("Passcode needed. Add it in Settings.");
+    if (res.status === 413) throw new Error("Those images are too big together. Try fewer screenshots.");
     throw new Error(data.error || `Request failed (${res.status})`);
   }
   return data as T;
