@@ -13,6 +13,8 @@ export default function PlanScreen() {
   const plan = useStore((s) => s.plan);
   const pantry = useStore((s) => s.pantry);
   const prefs = useStore((s) => s.prefs);
+  const saved = useStore((s) => s.saved);
+  const [fromSaved, setFromSaved] = useState(true);
   const [planning, setPlanning] = useState(false);
   const [craving, setCraving] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,6 +42,7 @@ export default function PlanScreen() {
         })),
         prefs,
         craving: craving.trim(),
+        library: fromSaved ? saved : [],
       });
       const next = buildPlan(res);
       update((s) => ({ ...s, plan: next, list: mergeList(s.list, shoppingFromPlan(next)) }));
@@ -96,6 +99,17 @@ export default function PlanScreen() {
               placeholder="e.g. salmon, something spicy, tacos"
             />
           </label>
+          {saved.length > 0 && (
+            <label className="row" style={{ fontWeight: 700, fontSize: 14, minHeight: 44 }}>
+              <input
+                type="checkbox"
+                checked={fromSaved}
+                onChange={(e) => setFromSaved(e.target.checked)}
+                style={{ width: 20, height: 20, accentColor: "var(--ink)" }}
+              />
+              Pick the main from our {saved.length} saved recipe{saved.length > 1 ? "s" : ""}
+            </label>
+          )}
           {error && <div className="error" role="alert">{error}</div>}
           <button className="btn btn-ink btn-block" onClick={generate} disabled={busy}>
             {busy ? (<><span className="spinner" /> Writing the ticket…</>) : "Plan my dinners"}

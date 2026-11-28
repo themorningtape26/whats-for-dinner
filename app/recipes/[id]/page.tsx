@@ -46,6 +46,7 @@ export default function RecipeScreen() {
         </button>
         {night && <span className="tag">{night.role === "main" ? "THE MAIN" : "FROM LEFTOVERS"}</span>}
         {night?.cooked && <span className="tag tag-sage">COOKED</span>}
+        {!night && recipe.origin && <span className="tag tag-mustard">FROM {recipe.origin.toUpperCase()}</span>}
       </header>
 
       <section className="ticket">
@@ -112,7 +113,7 @@ export default function RecipeScreen() {
       {note && <div className="small" role="status" style={{ fontWeight: 700 }}>{note}</div>}
 
       <div className="stack">
-        {night && !night.cooked && (
+        {(!night || !night.cooked) && (
           <button
             className="btn btn-tomato btn-block"
             onClick={() => {

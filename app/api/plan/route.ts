@@ -1,5 +1,6 @@
 import { errorResponse, guard, structured } from "@/lib/claude";
-import type { PlanResponse, Prefs } from "@/lib/types";
+import { recipeSchema } from "@/lib/recipeSchema";
+import type { GeneratedRecipe, PlanResponse, Prefs } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -8,6 +9,8 @@ type Body = {
   pantry: { name: string; qty: string; kind: string; daysLeft: number | null }[];
   prefs: Prefs;
   craving?: string;
+  /** Saved recipes (e.g. imported from Instagram) the main should come from. */
+  library?: GeneratedRecipe[];
 };
 
 const SYSTEM = `You plan home dinners around one idea: buy for one main recipe, then build the next few nights from what that recipe leaves behind, because store packages never match recipe amounts.
@@ -21,32 +24,6 @@ Rules:
 - "uses" names the leftovers from earlier nights that this night consumes.
 - Assume basic staples (salt, pepper, oil, butter, flour, sugar, common spices) unless the pantry suggests otherwise; mark them "pantry".
 - Steps: concise, numbered-in-order, written for a home cook. Realistic times.`;
-
-const recipeSchema = {
-  type: "object",
-  properties: {
-    title: { type: "string" },
-    cuisine: { type: "string" },
-    minutes: { type: "integer" },
-    servings: { type: "integer" },
-    summary: { type: "string", description: "One sentence on the dish and why it fits tonight." },
-    ingredients: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          name: { type: "string" },
-          qty: { type: "string" },
-          source: { type: "string", enum: ["pantry", "leftover", "buy"] },
-        },
-        required: ["name", "qty", "source"],
-      },
-    },
-    steps: { type: "array", items: { type: "string" } },
-    leftovers: { type: "array", items: { type: "string" } },
-  },
-  required: ["title", "cuisine", "minutes", "servings", "summary", "ingredients", "steps", "leftovers"],
-};
 
 export async function POST(req: Request) {
   const denied = guard(req);
@@ -62,6 +39,13 @@ export async function POST(req: Request) {
           .join("\n")
       : "(empty — assume only basic staples)";
 
+    const library = (body.library ?? []).slice(0, 25);
+    const libraryText = library.length
+      ? `\nOUR SAVED RECIPES. Night 1 (the main) MUST be one of these, copied faithfully (same title, ingredients, quantities and steps; only re-mark each ingredient's source against the pantry and fill in leftovers). Prefer one that uses up urgent pantry items${body.craving ? " and fits the craving" : ""}. Later nights may also use a saved recipe if it genuinely fits the leftovers.\n${JSON.stringify(
+          library.map((r) => ({ title: r.title, cuisine: r.cuisine, minutes: r.minutes, servings: r.servings, ingredients: r.ingredients.map((i) => `${i.qty} ${i.name}`.trim()), steps: r.steps })),
+        )}`
+      : "";
+
     const request = [
       `Plan ${nights} dinners.`,
       `Servings per dinner: ${p.servings}.${p.lunches ? " Make enough of the main for one extra lunch portion." : ""}`,
@@ -70,6 +54,7 @@ export async function POST(req: Request) {
       p.diet ? `Dietary needs: ${p.diet}.` : "",
       body.craving ? `For the main, we're in the mood for: ${body.craving}.` : "",
       `\nPantry:\n${pantryText}`,
+      libraryText,
     ]
       .filter(Boolean)
       .join("\n");

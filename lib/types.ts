@@ -18,7 +18,11 @@ export type GeneratedRecipe = {
   leftovers: string[];
 };
 
-export type Recipe = GeneratedRecipe & { id: string };
+export type Recipe = GeneratedRecipe & {
+  id: string;
+  /** Where it came from, e.g. "Instagram screenshot". */
+  origin?: string;
+};
 
 export type PlanNight = {
   date: string; // YYYY-MM-DD

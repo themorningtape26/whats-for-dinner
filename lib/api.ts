@@ -20,12 +20,12 @@ export async function postJSON<T>(path: string, body: unknown): Promise<T> {
 }
 
 /** Shrink a photo before upload so it stays well under Vercel's 4.5 MB request limit. */
-export async function photoToDataUrl(file: File, max = 1600): Promise<string> {
+export async function photoToDataUrl(file: File, max = 1600, quality = 0.85): Promise<string> {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bmp.width * scale);
   canvas.height = Math.round(bmp.height * scale);
   canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.85);
+  return canvas.toDataURL("image/jpeg", quality);
 }
