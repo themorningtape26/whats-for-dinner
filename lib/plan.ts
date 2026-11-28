@@ -41,10 +41,6 @@ function matches(a: string, b: string) {
   return x.includes(y) || y.includes(x);
 }
 
-/**
- * Marking a recipe cooked closes the loop: leftovers it used come off the shelf,
- * and whatever it leaves behind goes on as a new leftover with a 4-day clock.
- */
 export function markCooked(s: AppState, recipe: Recipe): AppState {
   const usedLeftovers = recipe.ingredients.filter((i) => i.source === "leftover");
   const pantry = s.pantry.filter(

@@ -56,7 +56,6 @@ function subscribe(l: () => void) {
   return () => listeners.delete(l);
 }
 
-/** Select a slice of state. Selectors must return existing references, not new objects. */
 export function useStore<T>(selector: (s: AppState) => T): T {
   return useSyncExternalStore(
     subscribe,
