@@ -33,7 +33,7 @@ npm run dev                  # http://localhost:3000
 3. Add these environment variables:
    - `ANTHROPIC_API_KEY` (required)
    - `APP_PASSCODE` (strongly recommended). Without it, anyone who finds the URL can spend your API credits. Enter the same passcode once on each phone under Settings.
-   - `ANTHROPIC_MODEL` (optional; defaults to `claude-sonnet-5-5`)
+   - `ANTHROPIC_MODEL` (optional; defaults to `claude-haiku-5-5`)
 4. Click Deploy. On your phone, open the URL and use **Add to Home Screen** to get an app-like icon.
 
 The API routes set `maxDuration = 60`, which is enough for a full plan on Vercel's Hobby tier. Photos are resized in the browser before upload so they stay under Vercel's 4.5 MB request limit.
